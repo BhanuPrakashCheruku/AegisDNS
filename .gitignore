@@ -1,0 +1,26 @@
+# Local credentials / private configuration
+src/secrets.h
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+*.p12
+# Build artifacts
+.pio/
+.vscode/
+__pycache__/
+*.pyc
+*.bin
+*.elf
+*.map
+*.zip
+# Generated blocklists and exported local data
+/data/*
+!/data/.gitkeep
+*config-export*.json
+*diagnostics-export*.json
+*.csv
+!partitions.csv
+.DS_Store
+Thumbs.db

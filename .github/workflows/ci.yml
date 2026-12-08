@@ -1,0 +1,36 @@
+name: C3 build and host tests
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  host-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Native DNS and blocklist tests
+        run: |
+          python -m unittest discover -s tools -p 'test_build_blocklist.py'
+          g++ -std=c++11 tools/test_dns_alias.cpp -o /tmp/aegis-alias && /tmp/aegis-alias
+          g++ -std=c++11 tools/test_dns_cache.cpp -o /tmp/aegis-cache && /tmp/aegis-cache
+      - name: Browser tests (mock API)
+        run: |
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+          python tools/test_live_dashboard.py
+  c3-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install PlatformIO and compile with dummy credentials
+        run: |
+          python -m pip install platformio
+          cp src/secrets.example.h src/secrets.h
+          pio run -e c3
